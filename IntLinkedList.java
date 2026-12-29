@@ -22,4 +22,7 @@ public class IntLinkedList extends LinkedList<Integer> {  // dodaj generički ti
         Integer j = super.get(index);
         return j.intValue();
     }
+    public boolean removeInt(int i) {
+        return removeObject(i);
+    }
 }
