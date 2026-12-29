@@ -28,7 +28,7 @@ echo.
 echo [2/4] Traženje WFG datoteka...
 set count=0
 
-for %%f in (WFG*.txt) do (
+for %%f in (examples\WFG*.txt) do (
     set /a count+=1
     set "file[!count!]=%%f"
 )

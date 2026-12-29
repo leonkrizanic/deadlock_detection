@@ -31,6 +31,7 @@ public class Linker {
     }
     public Msg receiveMsg(int fromId) throws IOException  {        
         String getline = dataIn[fromId].readLine();
+        if (getline == null) throw new IOException("Connection closed by process " + fromId);
         Util.println(" received message " + getline);
         StringTokenizer st = new StringTokenizer(getline);
         int srcId = Integer.parseInt(st.nextToken());

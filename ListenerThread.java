@@ -9,7 +9,8 @@ public class ListenerThread extends Thread {
     public void run() {
         while (true) {
             try {
-                Msg m = process.receiveMsg(channel);             
+                Msg m = process.receiveMsg(channel);
+                if (m == null) break;
                 process.handleMsg(m, m.getSrcId(), m.getTag());
             } catch (IOException e) {
                 System.err.println(e);            
