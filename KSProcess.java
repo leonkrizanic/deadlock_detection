@@ -50,6 +50,16 @@ public class KSProcess extends Process{
         snapshot_Initiate();
     }
 
+    public synchronized void prepareRequest(int requiredP, IntLinkedList targetProcs, IntLinkedList inNeighbors) {
+        this.out = targetProcs;
+        this.in = inNeighbors;
+        this.p = Math.min(requiredP, out.size());
+        this.t++;
+        this.t_block = this.t;
+        this.wait = true;
+        Util.println("[P" + myId + "] REQUEST: Ceka " + p + "-od-" + out.size() + " procesa: " + out.toString());
+    }
+
     public synchronized void snapshot_Initiate(){
 
         int init = myId;

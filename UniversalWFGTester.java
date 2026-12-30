@@ -111,32 +111,49 @@ public class UniversalWFGTester {
      * Pokreće detekciju zastoja slanjem inicijalnih poruka/sondi ovisnim susjedima.
      */
     private static void startDeadlockDetection(Process[] processes) {
-    for (int i = 0; i < N; i++) {
-        List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
-        if (neighbors.isEmpty()) continue;
-        IntLinkedList targets = new IntLinkedList();
-        for (int dest : neighbors) targets.add(dest);
-        Process p = processes[i];
-        switch (model.toUpperCase()) {
-            case "MM":
-                ((MMProcess) p).block(neighbors.get(0));
-                break;
-            case "AND":
-                ((CMHAndProcess) p).requestResources(targets);
-                break;
-            case "OR":
-                ((CMHOrProcess) p).initiateDiffusion(targets);
-                break;
-            case "KSP":
-            case "POUTOFAQ":
-                ((KSProcess) p).requestSend(kspThresholds.getOrDefault(i, 1), targets);
-                break;
-            default:
-                throw new IllegalArgumentException("Nepoznat model/algoritam: " + model);
+        if (model.equalsIgnoreCase("KSP") || model.equalsIgnoreCase("POUTOFAQ")) {
+            for (int i = 0; i < N; i++) {
+                List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
+                if (neighbors.isEmpty()) continue;
+                IntLinkedList targets = new IntLinkedList();
+                for (int dest : neighbors) targets.add(dest);
+                IntLinkedList inNeighbors = new IntLinkedList();
+                for (int j = 0; j < N; j++) {
+                    if (wfgGraph.getOrDefault(j, Collections.emptyList()).contains(i)) inNeighbors.add(j);
+                }
+                ((KSProcess) processes[i]).prepareRequest(kspThresholds.getOrDefault(i, 1), targets, inNeighbors);
+            }
+            try { Thread.sleep(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            for (int i = 0; i < N; i++) {
+                if (!wfgGraph.getOrDefault(i, Collections.emptyList()).isEmpty()) {
+                    ((KSProcess) processes[i]).snapshot_Initiate();
+                    break;
+                }
+            }
+            return;
         }
-        try { Thread.sleep(300); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        for (int i = 0; i < N; i++) {
+            List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
+            if (neighbors.isEmpty()) continue;
+            IntLinkedList targets = new IntLinkedList();
+            for (int dest : neighbors) targets.add(dest);
+            Process p = processes[i];
+            switch (model.toUpperCase()) {
+                case "MM":
+                    ((MMProcess) p).block(neighbors.get(0));
+                    break;
+                case "AND":
+                    ((CMHAndProcess) p).requestResources(targets);
+                    break;
+                case "OR":
+                    ((CMHOrProcess) p).initiateDiffusion(targets);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Nepoznat model/algoritam: " + model);
+            }
+            try { Thread.sleep(300); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        }
     }
-}
 
     /**
      * Vraća naziv početnog taga poruke ovisno o primijenjenom modelu.
