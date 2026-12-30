@@ -132,6 +132,16 @@ public class UniversalWFGTester {
             }
             return;
         }
+        if (model.equalsIgnoreCase("OR")) {
+            for (int i = 0; i < N; i++) {
+                List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
+                if (neighbors.isEmpty()) continue;
+                IntLinkedList targets = new IntLinkedList();
+                for (int dest : neighbors) targets.add(dest);
+                ((CMHOrProcess) processes[i]).prepareDiffusion(targets);
+            }
+            try { Thread.sleep(300); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        }
         for (int i = 0; i < N; i++) {
             List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
             if (neighbors.isEmpty()) continue;

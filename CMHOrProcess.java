@@ -30,6 +30,12 @@ public class CMHOrProcess extends Process{
         }
     }
 
+    public synchronized void prepareDiffusion(IntLinkedList ds){
+        if(ds == null || ds.size()==0) return;
+        this.isBlocked = true;
+        this.dependentSet = ds;
+    }
+
     public synchronized void initiateDiffusion(IntLinkedList ds){
         if(ds == null || ds.size()==0) return;
 
