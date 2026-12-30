@@ -23,7 +23,11 @@ public class CMHOrProcess extends Process{
             this.wait[i] = false;
             this.engagingSender[i] = -1;
         }
-
+        for (int i = 0; i < N; i++) {
+            if (i != myId) {
+                new ListenerThread(i, this).start();
+            }
+        }
     }
 
     public synchronized void initiateDiffusion(IntLinkedList ds){

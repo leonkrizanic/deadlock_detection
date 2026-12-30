@@ -96,6 +96,10 @@ public class KSProcess extends Process{
     }
 
     private void sendShort(int init, int t_init, double weight) {
+        if (init == myId) {
+            handleShort(init, t_init, weight);
+            return;
+        }
         String payload = init + " " + t_init + " " + weight;
         Util.println("[P" + myId + "] Šalje SHORT (" + init + ", t=" + t_init + ", w=" + weight + ") prema inicijatoru P" + init);
         sendMsg(init, "SHORT", payload);
