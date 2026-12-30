@@ -111,26 +111,32 @@ public class UniversalWFGTester {
      * Pokreće detekciju zastoja slanjem inicijalnih poruka/sondi ovisnim susjedima.
      */
     private static void startDeadlockDetection(Process[] processes) {
-        for (int i = 0; i < N; i++) {
-            List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
-            if (neighbors.isEmpty()) continue;
-
-            Process p = processes[i];
-
-            for (int dest : neighbors) {
-                String tag = getInitialTagForModel(model);
-                String payload = String.valueOf(i);
-
-                // Za KSP model dodajemo i traženi prag P (format: "srcId:P")
-                if ("KSP".equalsIgnoreCase(model) || "POUTOFAQ".equalsIgnoreCase(model)) {
-                    int pVal = kspThresholds.getOrDefault(i, 1);
-                    payload = i + ":" + pVal;
-                }
-
-                p.sendMsg(dest, tag, payload);
-            }
+    for (int i = 0; i < N; i++) {
+        List<Integer> neighbors = wfgGraph.getOrDefault(i, Collections.emptyList());
+        if (neighbors.isEmpty()) continue;
+        IntLinkedList targets = new IntLinkedList();
+        for (int dest : neighbors) targets.add(dest);
+        Process p = processes[i];
+        switch (model.toUpperCase()) {
+            case "MM":
+                ((MMProcess) p).block(neighbors.get(0));
+                break;
+            case "AND":
+                ((CMHAndProcess) p).requestResources(targets);
+                break;
+            case "OR":
+                ((CMHOrProcess) p).initiateDiffusion(targets);
+                break;
+            case "KSP":
+            case "POUTOFAQ":
+                ((KSProcess) p).requestSend(kspThresholds.getOrDefault(i, 1), targets);
+                break;
+            default:
+                throw new IllegalArgumentException("Nepoznat model/algoritam: " + model);
         }
+        try { Thread.sleep(300); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
+}
 
     /**
      * Vraća naziv početnog taga poruke ovisno o primijenjenom modelu.
