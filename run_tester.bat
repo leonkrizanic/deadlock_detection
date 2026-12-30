@@ -52,13 +52,12 @@ echo ---------------------------------------------------
 java -cp bin UniversalWFGTester "%SELECTED_WFG%"
 echo ---------------------------------------------------
 echo.
-echo Finished. Press any key for cleanup.
-pause > nul
-echo.
-echo Cleaning up NameServer...
+echo Cleaning up...
 taskkill /FI "WINDOWTITLE eq NameServerProcess*" /F >nul 2>&1
 for /L %%i in (0,1,9) do (
     if exist "process%%i" del /q "process%%i" 2>nul
 )
 echo [OK] Cleanup done.
-timeout /t 2 > nul
+echo.
+echo Finished. Press any key to exit.
+pause > nul
