@@ -44,13 +44,6 @@ set "SELECTED_WFG=!file[%choice%]!"
 echo.
 echo Selected file: %SELECTED_WFG%
 echo.
-for /L %%i in (0,1,9) do (
-    (
-        for /L %%j in (0,1,9) do (
-            if %%i NEQ %%j echo %%j
-        )
-    ) > process%%i
-)
 echo [3/4] Starting NameServer...
 start "NameServerProcess" /B java -cp bin NameServer
 timeout /t 1 > nul
