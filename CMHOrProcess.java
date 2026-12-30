@@ -50,12 +50,20 @@ public class CMHOrProcess extends Process{
     }
 
     private void sendQuery(int initiator,int sender,int receiver){
-        String payload = initiator+" "+receiver+" "+receiver;
+        String payload = initiator+" "+sender+" "+receiver;
         Util.println("[P" + myId + "] Šalje QUERY (" + initiator + ", " + sender + ", " + receiver + ") prema P" + receiver);
         sendMsg(receiver,"query",payload);
     }
 
     private void sendReply(int initiator, int sender, int receiver) {
+        if (receiver == myId) {
+            if (initiator == myId) {
+                System.err.println("==================================================");
+                System.err.println("!!! DEADLOCK DETEKTIRAN (OR Model) od strane procesa P" + myId + " !!!");
+                System.err.println("==================================================");
+            }
+            return;
+        }
         String payload = initiator + " " + sender + " " + receiver;
         Util.println("[P" + myId + "] Šalje REPLY (" + initiator + ", " + sender + ", " + receiver + ") prema P" + receiver);
         sendMsg(receiver, "reply", payload);
