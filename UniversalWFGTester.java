@@ -43,7 +43,7 @@ public class UniversalWFGTester {
             new Thread(() -> {
                 try {
                     // Linker spajanje u posebnoj dretvi spriječava blokiranje sockets veza
-                    Linker comm = new Linker("process" + processId, processId, N);
+                    Linker comm = new Linker("process", processId, N);
 
                     // Instanciranje procesne klase ovisno o odabranom modelu
                     processes[processId] = createProcessInstance(model, comm);
